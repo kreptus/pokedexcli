@@ -9,12 +9,14 @@ func TestCleanInput(t *testing.T) {
 		input 		string
 		expected 	[]string
 	}{
-		input:		"  hello world  ",
-		expected: 	[]string{"hello", "world"},
-	}, 
-	{
-		input: 		" i am  god",
-		expected:	[]string{"i", "am", "god"}
+		{
+			input:		"  hello world  ",
+			expected: 	[]string{"hello", "world"},
+		}, 
+		{
+			input: 		" i am  god",
+			expected:	[]string{"i", "am", "god"},
+		},
 	}
 
 	for _, c := range cases {
