@@ -11,7 +11,13 @@ import (
 type cliCommand struct {
 	name 		string
 	description	string
-	callback	func() error
+	callback	func(*config) error
+}
+
+type config struct {
+	Commands 	map[string]cliCommand
+	Next		
+	Previous
 }
 
 var commands map[string]cliCommand
@@ -28,6 +34,10 @@ func init() {
 			description: 	"Displays a help message",
 			callback:	commandHelp,
 		},
+		"map": {
+			name:		"map",
+			description:	"Displays",
+			callback:
 	}
 }
 
@@ -37,7 +47,8 @@ func cleanInput(text string) []string {
 	return strings.Fields(text)
 }
 
-func startRepl() {
+func startRepl(cfg *config) {
+	cfg.commands = commands
 	scanner := bufio.NewScanner(os.Stdin)
 	
 	for {
@@ -55,7 +66,7 @@ func startRepl() {
 			fmt.Println("Unknown command")
 			continue
 		}
-		if err := command.callback(); err != nil {
+		if err := command.callback(cfg); err != nil {
 			fmt.Println("Error")
 			break
 		}

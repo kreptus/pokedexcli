@@ -2,5 +2,6 @@ package main
 
 
 func main() {
-	startRepl()
+	var cfg = config{}
+	startRepl(&cfg)
 }
