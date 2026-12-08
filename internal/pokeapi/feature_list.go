@@ -17,6 +17,11 @@ func (c *Client) ListPokemons(areaURL string) (Pokemons, error) {
 	return GetStructured[Pokemons](c, areaURL)
 }
 
+func (c *Client) GetPokemon(pokemon string) (Pokemon, error) {
+	url := "https://pokeapi.co/api/v2/pokemon/" + pokemon
+	return GetStructured[Pokemon](c, url)
+}
+
 func GetStructured[T any](c *Client, url string) (T, error) {
 	var resp T
 	if url == "" {
