@@ -2,31 +2,40 @@ package main
 
 import (
 	"fmt"
-	"net/http"
-	"io"
 )
 
-func commandMap(cfg *config) error {
-	url := "https://pokeapi.co/api/v2/location-area/"
-	req, err := http.NewRequest("GET", url, nil)
+func commandMap(cfg *config, _ []string) error {
+
+	locationsResp, err := cfg.pokeapiClient.ListLocations(cfg.Next)
 	if err != nil {
 		return err
 	}
 
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
+	cfg.Next = locationsResp.Next
+	cfg.Previous = locationsResp.Previous
+	
+	for _, location := range locationsResp.Results {
+		fmt.Println(location.Name)
 	}
-	defer res.Body.Close()
+	return nil
+}
 
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return err
-	}
-	if res.StatusCode > 299 {
-		return fmt.Errorf("Response failed with status code: %d and\nbody: %s\n", res.StatusCode, body)
+func commandMapb(cfg *config, _ []string) error {
+	if cfg.Previous == nil {
+		return fmt.Errorf("You are on the first page")
 	}
 	
-	
+	locationsResp, err := cfg.pokeapiClient.ListLocations(cfg.Previous)
+	if err != nil {
+		return err
+	}
 
+	cfg.Next = locationsResp.Next
+	cfg.Previous = locationsResp.Previous
+
+
+	for _, loc := range locationsResp.Results {
+		fmt.Println(loc.Name)
+	}
+	return nil
 }

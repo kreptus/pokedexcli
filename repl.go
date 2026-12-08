@@ -6,40 +6,23 @@ import (
 	"os"
 	"fmt"
 	"log"
+	"github.com/kreptus/pokedexcli/internal/pokeapi"
 )
 
 type cliCommand struct {
 	name 		string
 	description	string
-	callback	func(*config) error
+	callback	func(*config, []string) error
 }
 
 type config struct {
-	Commands 	map[string]cliCommand
-	Next		
-	Previous
+	Commands 		map[string]cliCommand
+	pokeapiClient	pokeapi.Client
+	Next			*string		
+	Previous		*string
 }
 
-var commands map[string]cliCommand
-
-func init() {
-	commands = map[string]cliCommand{
-		"exit": {
-			name: 		"exit",
-			description: 	"Exit the Pokedex",
-			callback: 	commandExit,
-		},	
-		"help": {
-			name: 		"help",
-			description: 	"Displays a help message",
-			callback:	commandHelp,
-		},
-		"map": {
-			name:		"map",
-			description:	"Displays",
-			callback:
-	}
-}
+//var commands map[string]cliCommand
 
 
 func cleanInput(text string) []string {
@@ -48,9 +31,36 @@ func cleanInput(text string) []string {
 }
 
 func startRepl(cfg *config) {
-	cfg.commands = commands
+	commands := map[string]cliCommand{
+		"exit": {
+			name: 			"exit",
+			description: 	"Exit the Pokedex",
+			callback: 		commandExit,
+		},	
+		"help": {
+			name: 			"help",
+			description: 	"Displays a help message",
+			callback:		commandHelp,
+		},
+		"map": {
+			name:			"map",
+			description:	"Displays 20 next Pokedex maps",
+			callback:		commandMap,
+		},
+		"mapb": {
+			name: 			"mapb",
+			description:	"Displays 20 previous Pokedex maps",
+			callback:		commandMapb,
+		},
+		"explore": {
+			name: 			"explore",
+			description:	"Displays pokemons in the given area",
+			callback:		commandExplore,
+		},
+	}
+	cfg.Commands = commands
 	scanner := bufio.NewScanner(os.Stdin)
-	
+
 	for {
 		fmt.Print("Pokedex > ")
 		if !scanner.Scan() {
@@ -66,9 +76,8 @@ func startRepl(cfg *config) {
 			fmt.Println("Unknown command")
 			continue
 		}
-		if err := command.callback(cfg); err != nil {
-			fmt.Println("Error")
-			break
+		if err := command.callback(cfg, words[1:]); err != nil {
+			fmt.Println("Error:", err)
 		}
 		
 			

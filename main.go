@@ -1,7 +1,14 @@
 package main
 
+import (
+	"time"
+	"github.com/kreptus/pokedexcli/internal/pokeapi"
+)
 
 func main() {
-	var cfg = config{}
+	pokeClient := pokeapi.NewClient(5 * time.Second, 5 * time.Minute)
+	var cfg = config{
+		pokeapiClient: pokeClient,
+	}
 	startRepl(&cfg)
 }
